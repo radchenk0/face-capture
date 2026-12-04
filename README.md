@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Face Capture
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Browser-only POC that guides a user through five head poses (straight, left,
+right, up, down) and captures a photo automatically once each pose is held.
+Built with React 19, TypeScript, Vite, Tailwind CSS v4 and MediaPipe Face
+Landmarker (fully local WASM inference — no server, no network calls).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Camera capture with a face oval guide and direction arcs
+- Pose detection from 468 face landmarks (yaw/pitch) + gaze-at-camera check
+- Auto-capture after a configurable hold; success checkmark animation
+- Optional session video recording (MediaRecorder, webm) with download
+- Photo gallery, live tuning panel (delay, sensitivities, strictness)
+- Debug mode: sparse face mesh overlay + yaw/pitch/oval/gaze HUD
+- Responsive: centered form on desktop, gallery strip below video on mobile
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+pnpm install
+pnpm dev      # http://localhost:5173
+pnpm build    # type-check + production build
+pnpm lint     # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Camera access requires `localhost` or HTTPS.
+
+## Structure
+
+```
+src/
+  lib/        poses catalog, pose math, tuning constants/defaults
+  hooks/      camera, landmarker loop, capture sequence, mesh, recorder
+  components/ screens and presentation (CaptureView is composition only)
+  types.ts    shared domain types
+public/mediapipe/  vendored model + WASM (offline)
+```
+
+## Deployment notes
+
+For subpath hosting (e.g. GitHub Pages) set `base` in `vite.config.ts`;
+MediaPipe assets resolve against `import.meta.env.BASE_URL`. Serve
+`/mediapipe/*` with long-lived cache headers where the host allows it.
